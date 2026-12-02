@@ -1,0 +1,686 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Peach Audio Diary</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: a peach masthead over a soft yellow page; composer on the left, journal on the right, stacked on phones. */
+:root {
+  --peach: #F8A57B;
+  --peach-deep: #E3774A;
+  --peach-soft: #FFE5D6;
+  --butter: #FFF4C9;
+  --butter-soft: #FFFAE6;
+  --white: #FFFFFF;
+  --ink: #4B2D20;
+  --muted: #8C6A5A;
+  --line: #F3D6C4;
+  --danger: #B3402A;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--butter-soft);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--peach-deep); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- buttons & fields ---------- */
+.btn {
+  border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 700;
+  background: var(--peach); color: var(--ink); transition: background .15s, transform .1s;
+}
+.btn:hover { background: var(--peach-deep); color: var(--white); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+.btn.ghost { background: var(--white); border: 1.5px solid var(--line); color: var(--ink); }
+.btn.ghost:hover { background: var(--peach-soft); color: var(--ink); }
+.btn.soft { background: var(--peach-soft); }
+.btn.soft:hover { background: var(--peach); color: var(--ink); }
+.btn.danger { background: var(--danger); color: var(--white); }
+.btn.small { padding: 6px 11px; font-size: 13px; border-radius: 10px; }
+.field { display: grid; gap: 6px; }
+.field > label, .label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+input[type=text], input[type=password], input[type=search], textarea, select {
+  width: 100%; min-width: 0; background: var(--white); border: 1.5px solid var(--line);
+  border-radius: 12px; padding: 10px 12px;
+}
+input::placeholder, textarea::placeholder { color: #BC9C8C; }
+textarea { min-height: 110px; resize: vertical; }
+
+/* ---------- login ---------- */
+#login {
+  min-height: 92vh; display: grid; place-items: center;
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background:
+    radial-gradient(60% 50% at 15% 10%, var(--butter) 0%, transparent 70%),
+    radial-gradient(55% 45% at 90% 95%, var(--peach-soft) 0%, transparent 70%),
+    var(--peach);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 24px);
+}
+.login-card {
+  width: min(100%, 400px); background: var(--white); border-radius: 24px; padding: 28px 24px;
+  box-shadow: 0 18px 50px rgba(120, 55, 25, .22); display: grid; gap: 18px;
+}
+.mark { width: 52px; height: 52px; border-radius: 16px; background: var(--peach); display: grid; place-items: center; }
+.mark svg { width: 28px; height: 28px; }
+.login-card h1 { font-size: 28px; line-height: 1.1; }
+.login-card p { margin: 6px 0 0; color: var(--muted); }
+.pw-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.err { color: var(--danger); font-weight: 500; min-height: 1.4em; margin: 0; }
+
+/* ---------- app shell ---------- */
+.topbar {
+  background: var(--peach);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.wrap {
+  max-width: 1100px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.topbar .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-block: 20px 22px; }
+.topbar h1 { font-size: clamp(22px, 5vw, 30px); line-height: 1.1; }
+.topbar p { margin: 4px 0 0; color: #6A3B28; }
+.stats { background: var(--butter); border-bottom: 1px solid var(--line); }
+.stats .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-block: 12px; }
+.stat { display: flex; align-items: baseline; gap: 8px; }
+.stat b { font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13px; }
+main.wrap { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; padding-block: 24px 48px; align-items: start; }
+@media (max-width: 860px) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--white); border: 1.5px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 16px; min-width: 0; }
+.panel h2 { font-size: 20px; }
+.prompt { background: var(--butter); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.prompt .label { display: block; margin-bottom: 2px; }
+
+.recorder { display: grid; gap: 12px; justify-items: center; text-align: center; padding: 8px 0; }
+.rec-btn {
+  width: 88px; height: 88px; border-radius: 50%; border: 0; background: var(--peach-deep); color: var(--white);
+  display: grid; place-items: center; box-shadow: 0 0 0 8px var(--peach-soft); transition: transform .1s, box-shadow .2s;
+}
+.rec-btn:hover { transform: scale(1.03); }
+.rec-btn svg { width: 34px; height: 34px; }
+.rec-btn.live { background: var(--danger); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 8px var(--peach-soft); } 50% { box-shadow: 0 0 0 16px rgba(248,165,123,.35); } }
+@media (prefers-reduced-motion: reduce) { .rec-btn.live { animation: none; } * { transition: none !important; } }
+.timer { font-family: var(--font-display); font-size: 30px; font-variant-numeric: tabular-nums; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+.notice { background: var(--butter); border: 1px solid #F2E2A0; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row.between { justify-content: space-between; align-items: center; }
+audio { width: 100%; accent-color: var(--peach-deep); }
+
+.moods { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1.5px solid var(--line); background: var(--white); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 500;
+}
+.chip:hover { background: var(--peach-soft); }
+.chip[aria-pressed="true"] { background: var(--peach); border-color: var(--peach-deep); font-weight: 700; }
+
+.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+@media (max-width: 520px) { .toolbar { grid-template-columns: minmax(0, 1fr); } }
+.entries { display: grid; gap: 12px; margin-top: 4px; }
+.day { font-family: var(--font-display); font-size: 14px; color: var(--muted); margin: 10px 2px 0; text-transform: uppercase; letter-spacing: .06em; }
+.card { background: var(--white); border: 1.5px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.card.fav { background: linear-gradient(var(--butter-soft), var(--butter-soft)) padding-box; border-color: var(--peach); }
+.card-head { display: flex; gap: 10px; justify-content: space-between; align-items: start; }
+.card-head > div { min-width: 0; }
+.card h3 { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pill { background: var(--peach-soft); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { background: var(--butter); border-radius: 8px; padding: 1px 8px; font-size: 12px; color: var(--muted); }
+.empty { text-align: center; padding: 34px 16px; color: var(--muted); background: var(--white); border: 1.5px dashed var(--line); border-radius: 18px; }
+.empty b { display: block; font-family: var(--font-display); font-size: 18px; color: var(--ink); margin-bottom: 4px; }
+.star[aria-pressed="true"] { background: var(--peach); }
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--white);
+  padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: calc(100% - 32px); z-index: 20;
+}
+</style>
+
+<!-- ============ LOGIN ============ -->
+<section id="login" aria-label="Sign in">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4B2D20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </div>
+    <div>
+      <h1>Peach Audio Diary</h1>
+      <p>Your private voice journal. Sign in to open it.</p>
+    </div>
+    <div class="field">
+      <label for="uid">ID</label>
+      <input type="text" id="uid" name="diary-id" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    </div>
+    <div class="field">
+      <label for="pw">Password</label>
+      <div class="pw-row">
+        <input type="password" id="pw" name="diary-key" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button type="button" class="btn ghost small" id="showPw" aria-pressed="false">Show</button>
+      </div>
+    </div>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn" type="submit" id="loginBtn">Open my diary</button>
+  </form>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="wrap">
+      <div>
+        <h1 id="greeting">Hello</h1>
+        <p id="today"></p>
+      </div>
+      <button class="btn ghost" id="lockBtn" type="button">Lock diary</button>
+    </div>
+  </header>
+  <section class="stats" aria-label="Diary stats">
+    <div class="wrap">
+      <div class="stat"><b id="stEntries">0</b><span>entries</span></div>
+      <div class="stat"><b id="stTime">0:00</b><span>recorded time</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <!-- composer -->
+    <section class="panel" aria-labelledby="newH">
+      <h2 id="newH">New entry</h2>
+      <div class="prompt"><span class="label">Today's prompt</span><span id="promptText"></span></div>
+
+      <div class="recorder">
+        <button class="rec-btn" id="recBtn" type="button" aria-label="Start recording">
+          <svg id="recIcon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>
+        </button>
+        <div class="timer" id="timer" aria-live="off">0:00</div>
+        <p class="hint" id="recHint">Tap to record a voice note</p>
+      </div>
+      <div class="notice" id="micNote" hidden>This view can't use your microphone. Upload a voice memo from your phone or computer instead.</div>
+
+      <div class="divider">or</div>
+      <div>
+        <input type="file" id="fileIn" accept="audio/*" class="sr">
+        <button class="btn ghost" type="button" id="uploadBtn" style="width:100%">Upload an audio file</button>
+      </div>
+
+      <div id="clip" hidden class="field">
+        <span class="label">Your clip</span>
+        <audio id="clipAudio" controls></audio>
+        <div class="row between"><span class="meta" id="clipMeta"></span><button class="btn ghost small" type="button" id="clipDrop">Remove clip</button></div>
+      </div>
+
+      <div class="field">
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="Give this entry a name" maxlength="120">
+      </div>
+      <div class="field">
+        <span class="label">How are you feeling?</span>
+        <div class="moods" id="moodPick"></div>
+      </div>
+      <div class="field">
+        <div class="row between"><label for="notes">Notes</label><button class="btn ghost small" type="button" id="dictBtn" hidden>Dictate</button></div>
+        <textarea id="notes" placeholder="Anything you want to remember about this moment"></textarea>
+      </div>
+      <div class="field">
+        <label for="tags">Tags</label>
+        <input type="text" id="tags" placeholder="family, work, gratitude" maxlength="120">
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="saveBtn">Save entry</button>
+        <button class="btn ghost" type="button" id="clearBtn">Clear</button>
+      </div>
+      <div class="notice" id="storeNote" hidden>Saving to this browser isn't available in this view, so entries last only until you close the page.</div>
+    </section>
+
+    <!-- journal -->
+    <section aria-labelledby="jH">
+      <div style="display:grid;gap:12px">
+        <h2 id="jH" style="font-size:22px">Your journal</h2>
+        <div class="toolbar">
+          <input type="search" id="q" placeholder="Search titles, notes and tags" aria-label="Search entries">
+          <select id="moodFilter" aria-label="Filter by mood"></select>
+          <div class="row" style="flex-wrap:nowrap">
+            <button class="btn ghost" type="button" id="favFilter" aria-pressed="false">Starred</button>
+            <button class="btn ghost" type="button" id="sortBtn">Newest</button>
+          </div>
+        </div>
+      </div>
+      <div class="entries" id="list" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  // Salted SHA-256 of the sign-in details (the plain text is not stored in this page).
+  var SALT = "hk-diary-v1|";
+  var ID_HASH = "d67de6518280e994b0396013f0ccda0e73ec43f8bd1cd7be85b5c14e28125001";
+  var PW_HASH = "31ca909f31862e22abc7807fd14550c0d20c727a4becbc0480dedd475b7c98ed";
+  var MOODS = ["Joyful", "Calm", "Grateful", "Hopeful", "Tired", "Anxious", "Sad"];
+  var PROMPTS = [
+    "What is one small thing that went well today?",
+    "Who made a difference to you this week, and how?",
+    "What are you carrying that you'd like to put down?",
+    "Describe a place where you felt at peace recently.",
+    "What do you want to remember about this season of your life?",
+    "What did you learn about yourself today?",
+    "What are you looking forward to tomorrow?"
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, props) {
+    var e = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return e;
+  }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function fmtDur(s) {
+    s = Math.max(0, Math.round(s || 0));
+    var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+    return hh ? hh + ":" + pad(mm) + ":" + pad(ss) : mm + ":" + pad(ss);
+  }
+  function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dayLabel(ts) { return new Date(ts).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+  function timeLabel(ts) { return new Date(ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  /* ---------------- storage (IndexedDB, written through on every change) ---------------- */
+  var dbh = null, entries = [], persistent = false;
+  function openDB() {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open("peach-audio-diary", 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore("entries", { keyPath: "id" }); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { res(null); };
+        r.onblocked = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function reqP(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+  function store(mode) { return dbh.transaction("entries", mode).objectStore("entries"); }
+  async function loadAll() {
+    if (!dbh) dbh = await openDB();
+    persistent = !!dbh;
+    if (dbh) { try { return await reqP(store("readonly").getAll()); } catch (e) { persistent = false; } }
+    return [];
+  }
+  async function persist(entry) {
+    if (!persistent) return false;
+    try { await reqP(store("readwrite").put(entry)); return true; } catch (e) { persistent = false; $("storeNote").hidden = false; return false; }
+  }
+  async function unpersist(id) {
+    if (!persistent) return;
+    try { await reqP(store("readwrite").delete(id)); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------------- login (asked every time the page opens) ---------------- */
+  async function sha(text) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  var attempts = 0, locked = false;
+  $("showPw").addEventListener("click", function () {
+    var p = $("pw"), on = p.type === "password";
+    p.type = on ? "text" : "password";
+    this.textContent = on ? "Hide" : "Show";
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("loginForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (locked) return;
+    var err = $("loginErr"); err.textContent = "";
+    var okId, okPw;
+    try {
+      okId = (await sha(SALT + $("uid").value.trim())) === ID_HASH;
+      okPw = (await sha(SALT + $("pw").value)) === PW_HASH;
+    } catch (e) {
+      err.textContent = "This browser can't verify sign-in details here."; return;
+    }
+    if (okId && okPw) {
+      attempts = 0; $("pw").value = ""; $("uid").value = "";
+      await openApp();
+    } else {
+      attempts++; $("pw").value = "";
+      err.textContent = "That ID or password isn't right.";
+      if (attempts >= 3) {
+        locked = true; $("loginBtn").disabled = true;
+        var left = 8;
+        var iv = setInterval(function () {
+          left--;
+          err.textContent = "Too many tries. Wait " + left + "s and try again.";
+          if (left <= 0) { clearInterval(iv); locked = false; attempts = 0; $("loginBtn").disabled = false; err.textContent = ""; }
+        }, 1000);
+        err.textContent = "Too many tries. Wait " + left + "s and try again.";
+      }
+    }
+  });
+
+  /* ---------------- app state ---------------- */
+  var urls = [], editingId = null, confirmId = null;
+  var onlyFav = false, sortNew = true, draftMood = "", pending = null, clipUrl = null;
+
+  async function openApp() {
+    entries = await loadAll();
+    $("login").hidden = true; $("app").hidden = false;
+    $("storeNote").hidden = persistent;
+    var hr = new Date().getHours();
+    $("greeting").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + ", Muhammad";
+    $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    var doy = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    $("promptText").textContent = PROMPTS[doy % PROMPTS.length];
+    window.scrollTo(0, 0);
+    renderList(); armIdle();
+  }
+  function lockApp(reason) {
+    stopRecording(true); discardDraft();
+    urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
+    entries = []; editingId = null; confirmId = null;
+    $("list").replaceChildren(); $("q").value = "";
+    $("app").hidden = true; $("login").hidden = false;
+    $("loginErr").textContent = reason || "";
+    window.scrollTo(0, 0);
+    clearTimeout(idleTimer);
+  }
+  $("lockBtn").addEventListener("click", function () { lockApp(""); });
+
+  var idleTimer = null;
+  function armIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      if (recorder && recorder.state === "recording") { armIdle(); return; }
+      lockApp("Locked after 10 minutes of inactivity.");
+    }, 10 * 60 * 1000);
+  }
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (n) {
+    window.addEventListener(n, function () { if (!$("app").hidden) armIdle(); }, { passive: true });
+  });
+
+  /* ---------------- mood picker ---------------- */
+  function moodPicker(current, onChange) {
+    var box = h("div", { class: "moods", role: "group", "aria-label": "Mood" });
+    MOODS.forEach(function (m) {
+      var b = h("button", { type: "button", class: "chip", "aria-pressed": current === m ? "true" : "false", text: m });
+      b.addEventListener("click", function () {
+        var next = b.getAttribute("aria-pressed") === "true" ? "" : m;
+        Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", c.textContent === next && next ? "true" : "false"); });
+        onChange(next);
+      });
+      box.append(b);
+    });
+    return box;
+  }
+  $("moodPick").replaceWith((function () { var p = moodPicker("", function (m) { draftMood = m; }); p.id = "moodPick"; return p; })());
+  var mf = $("moodFilter");
+  mf.append(h("option", { value: "", text: "All moods" }));
+  MOODS.forEach(function (m) { mf.append(h("option", { value: m, text: m })); });
+
+  /* ---------------- recording / upload ---------------- */
+  var recorder = null, stream = null, chunks = [], recStart = 0, recTimer = null;
+  function micUnavailable() { $("micNote").hidden = false; $("recHint").textContent = "Microphone unavailable here"; }
+  function setRecUI(live) {
+    var b = $("recBtn");
+    b.classList.toggle("live", live);
+    b.setAttribute("aria-label", live ? "Stop recording" : "Start recording");
+    $("recIcon").innerHTML = live ? '<rect x="7" y="7" width="10" height="10" rx="2"/>' : '<circle cx="12" cy="12" r="7"/>';
+    $("recHint").textContent = live ? "Recording. Tap to stop." : "Tap to record a voice note";
+  }
+  async function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { micUnavailable(); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { micUnavailable(); return; }
+    try { recorder = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); micUnavailable(); return; }
+    chunks = [];
+    recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = function () {
+      var dur = (Date.now() - recStart) / 1000;
+      var mime = recorder.mimeType || "audio/webm";
+      stream.getTracks().forEach(function (t) { t.stop() });
+      clearInterval(recTimer); setRecUI(false);
+      if (recorder.discard) { recorder = null; return; }
+      setClip(new Blob(chunks, { type: mime }), dur);
+      recorder = null;
+    };
+    recStart = Date.now(); recorder.start();
+    setRecUI(true);
+    $("timer").textContent = "0:00";
+    recTimer = setInterval(function () { $("timer").textContent = fmtDur((Date.now() - recStart) / 1000); }, 250);
+  }
+  function stopRecording(discard) {
+    if (recorder && recorder.state !== "inactive") { recorder.discard = !!discard; recorder.stop(); }
+    else if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); }
+    clearInterval(recTimer); setRecUI(false);
+  }
+  $("recBtn").addEventListener("click", function () {
+    if (recorder && recorder.state === "recording") stopRecording(false); else startRecording();
+  });
+  function getDuration(blob) {
+    return new Promise(function (res) {
+      var a = new Audio(), u = URL.createObjectURL(blob);
+      a.preload = "metadata";
+      a.onloadedmetadata = function () { var d = a.duration; URL.revokeObjectURL(u); res(isFinite(d) ? d : 0); };
+      a.onerror = function () { URL.revokeObjectURL(u); res(0); };
+      a.src = u;
+    });
+  }
+  function setClip(blob, dur) {
+    if (clipUrl) URL.revokeObjectURL(clipUrl);
+    pending = { blob: blob, duration: dur };
+    clipUrl = URL.createObjectURL(blob);
+    $("clipAudio").src = clipUrl;
+    $("clipMeta").textContent = fmtDur(dur) + " · " + Math.max(1, Math.round(blob.size / 1024)) + " KB";
+    $("clip").hidden = false;
+  }
+  function dropClip() {
+    if (clipUrl) URL.revokeObjectURL(clipUrl);
+    clipUrl = null; pending = null; $("clipAudio").removeAttribute("src"); $("clip").hidden = true;
+    $("timer").textContent = "0:00";
+  }
+  $("clipDrop").addEventListener("click", dropClip);
+  $("uploadBtn").addEventListener("click", function () { $("fileIn").click(); });
+  $("fileIn").addEventListener("change", async function () {
+    var f = this.files && this.files[0]; this.value = "";
+    if (!f) return;
+    if (f.size > 60 * 1024 * 1024) { toast("That file is over 60 MB. Try a shorter clip."); return; }
+    var dur = await getDuration(f);
+    setClip(f, dur);
+    if (!$("title").value.trim()) $("title").value = f.name.replace(/\.[^.]+$/, "");
+    $("timer").textContent = fmtDur(dur);
+  });
+
+  /* dictation (only where the viewer offers it) */
+  (async function () {
+    try {
+      if (!window.claude || !claude.use) return;
+      var d = await claude.use("dictation");
+      if (!d) return;
+      var btn = $("dictBtn"), listening = false;
+      btn.hidden = false;
+      d.onFinal(function (r) {
+        var t = $("notes"); t.value = (t.value ? t.value.replace(/\s*$/, " ") : "") + r.text.trim();
+      });
+      d.onState(function (s) { listening = s.state === "listening"; btn.textContent = listening ? "Stop dictating" : "Dictate"; });
+      btn.addEventListener("click", function () {
+        if (listening) d.stop(); else d.start().catch(function () { toast("Dictation isn't available right now."); });
+      });
+    } catch (e) { /* typing still works */ }
+  })();
+
+  /* ---------------- save / discard draft ---------------- */
+  function parseTags(s) {
+    var seen = {}, out = [];
+    s.split(",").forEach(function (t) {
+      t = t.trim().toLowerCase().replace(/^#/, "");
+      if (t && !seen[t] && out.length < 8) { seen[t] = 1; out.push(t.slice(0, 24)); }
+    });
+    return out;
+  }
+  function discardDraft() {
+    dropClip();
+    $("title").value = ""; $("notes").value = ""; $("tags").value = "";
+    draftMood = "";
+    Array.prototype.forEach.call($("moodPick").children, function (c) { c.setAttribute("aria-pressed", "false"); });
+  }
+  $("clearBtn").addEventListener("click", function () { stopRecording(true); discardDraft(); });
+  $("saveBtn").addEventListener("click", async function () {
+    if (recorder && recorder.state === "recording") { toast("Stop the recording first."); return; }
+    var notes = $("notes").value.trim();
+    if (!pending && !notes) { toast("Add a recording or some notes first."); return; }
+    var now = Date.now();
+    var entry = {
+      id: now.toString(36) + Math.random().toString(36).slice(2, 7),
+      title: $("title").value.trim() || ("Entry for " + new Date(now).toLocaleDateString(undefined, { day: "numeric", month: "short" })),
+      mood: draftMood, tags: parseTags($("tags").value), notes: notes,
+      created: now, duration: pending ? pending.duration : 0,
+      audio: pending ? pending.blob : null, fav: false
+    };
+    entries.push(entry);
+    var saved = await persist(entry);
+    discardDraft(); renderList();
+    toast(saved ? "Entry saved." : "Entry added for this session.");
+  });
+
+  /* ---------------- journal list ---------------- */
+  $("q").addEventListener("input", renderList);
+  mf.addEventListener("change", renderList);
+  $("favFilter").addEventListener("click", function () {
+    onlyFav = !onlyFav; this.setAttribute("aria-pressed", onlyFav ? "true" : "false");
+    this.classList.toggle("soft", onlyFav); renderList();
+  });
+  $("sortBtn").addEventListener("click", function () {
+    sortNew = !sortNew; this.textContent = sortNew ? "Newest" : "Oldest"; renderList();
+  });
+
+  function updateStats() {
+    $("stEntries").textContent = entries.length;
+    $("stTime").textContent = fmtDur(entries.reduce(function (a, e) { return a + (e.duration || 0); }, 0));
+    var days = {}; entries.forEach(function (e) { days[dayKey(e.created)] = 1; });
+    var streak = 0, d = new Date();
+    if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (days[dayKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
+    $("stStreak").textContent = streak;
+  }
+
+  function renderList() {
+    urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
+    updateStats();
+    var box = $("list"); box.replaceChildren();
+    var q = $("q").value.trim().toLowerCase(), mood = mf.value;
+    var items = entries.filter(function (e) {
+      if (onlyFav && !e.fav) return false;
+      if (mood && e.mood !== mood) return false;
+      if (q) {
+        var hay = (e.title + " " + e.notes + " " + e.tags.join(" ") + " " + e.mood).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).sort(function (a, b) { return sortNew ? b.created - a.created : a.created - b.created; });
+
+    if (!items.length) {
+      box.append(entries.length
+        ? h("div", { class: "empty" }, h("b", { text: "Nothing matches" }), "Try a different search or clear the filters.")
+        : h("div", { class: "empty" }, h("b", { text: "Your journal is empty" }), "Record or upload a voice note, then save it to see it here."));
+      return;
+    }
+    var last = "";
+    items.forEach(function (e) {
+      var k = dayKey(e.created);
+      if (k !== last) { box.append(h("div", { class: "day", text: dayLabel(e.created) })); last = k; }
+      box.append(e.id === editingId ? editCard(e) : card(e));
+    });
+  }
+
+  function card(e) {
+    var head = h("div", { class: "card-head" },
+      h("div", {}, h("h3", { text: e.title }), h("div", { class: "meta", text: timeLabel(e.created) + (e.duration ? " · " + fmtDur(e.duration) : "") })),
+      e.mood ? h("span", { class: "pill", text: e.mood }) : null);
+    var el = h("article", { class: "card" + (e.fav ? " fav" : "") }, head);
+    if (e.audio) {
+      var u = URL.createObjectURL(e.audio); urls.push(u);
+      el.append(h("audio", { controls: true, preload: "metadata", src: u, "aria-label": "Play " + e.title }));
+    }
+    if (e.notes) el.append(h("p", { class: "notes", text: e.notes }));
+    if (e.tags.length) el.append(h("div", { class: "tags" }, e.tags.map(function (t) { return h("span", { class: "tag", text: "#" + t }); })));
+
+    var actions = h("div", { class: "row" });
+    actions.append(h("button", { type: "button", class: "btn ghost small star", "aria-pressed": e.fav ? "true" : "false", text: e.fav ? "Starred" : "Star",
+      onclick: async function () { e.fav = !e.fav; await persist(e); renderList(); } }));
+    actions.append(h("button", { type: "button", class: "btn ghost small", text: "Edit", onclick: function () { editingId = e.id; confirmId = null; renderList(); } }));
+    if (confirmId === e.id) {
+      actions.append(h("button", { type: "button", class: "btn danger small", text: "Delete for good",
+        onclick: async function () { entries = entries.filter(function (x) { return x.id !== e.id; }); await unpersist(e.id); confirmId = null; renderList(); toast("Entry deleted."); } }));
+      actions.append(h("button", { type: "button", class: "btn ghost small", text: "Keep it", onclick: function () { confirmId = null; renderList(); } }));
+    } else {
+      actions.append(h("button", { type: "button", class: "btn ghost small", text: "Delete", onclick: function () { confirmId = e.id; renderList(); } }));
+    }
+    el.append(actions);
+    return el;
+  }
+
+  function editCard(e) {
+    var mood = e.mood;
+    var t = h("input", { type: "text", id: "et-" + e.id, value: e.title, maxlength: "120" });
+    var n = h("textarea", { id: "en-" + e.id }); n.value = e.notes;
+    var g = h("input", { type: "text", id: "eg-" + e.id, value: e.tags.join(", "), maxlength: "120" });
+    var picker = moodPicker(mood, function (m) { mood = m; });
+    return h("article", { class: "card" },
+      h("div", { class: "field" }, h("label", { for: "et-" + e.id, text: "Title" }), t),
+      h("div", { class: "field" }, h("span", { class: "label", text: "Mood" }), picker),
+      h("div", { class: "field" }, h("label", { for: "en-" + e.id, text: "Notes" }), n),
+      h("div", { class: "field" }, h("label", { for: "eg-" + e.id, text: "Tags" }), g),
+      h("div", { class: "row" },
+        h("button", { type: "button", class: "btn small", text: "Save changes", onclick: async function () {
+          e.title = t.value.trim() || e.title; e.notes = n.value.trim(); e.tags = parseTags(g.value); e.mood = mood;
+          await persist(e); editingId = null; renderList(); toast("Changes saved.");
+        } }),
+        h("button", { type: "button", class: "btn ghost small", text: "Cancel", onclick: function () { editingId = null; renderList(); } })));
+  }
+
+  // Release the microphone if the page is closed mid-recording.
+  window.addEventListener("pagehide", function () { stopRecording(true); });
+})();
+</script>
+
+</body></html>
